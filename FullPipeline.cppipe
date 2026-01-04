@@ -1,0 +1,350 @@
+CellProfiler Pipeline: http://www.cellprofiler.org
+Version:5
+DateRevision:428
+GitHash:
+ModuleCount:21
+HasImagePlaneDetails:False
+
+Images:[module_num:1|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['This module tells CellProfiler where to find the raw images. We include both Normoxia and Intermittent Hypoxia folders. All images are grayscale TIF files for either DAPI (nuclei) or ET-1 (Endothelin-1).']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    :
+    Filter images?:Images only
+    Select the rule criteria:and (extension does isimage) (directory doesnot containregexp "[\\\\/]\\.")
+
+Metadata:[module_num:2|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:['Extract data from files.', 'CondCode : 4N/5N Normoxia, 2/3 intermittent Hypoxia', 'ImageNum: 3 digits in the middle', 'ChannelCode: 0001 DAPI 0003 ET-1']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Extract metadata?:Yes
+    Metadata data type:Text
+    Metadata types:{}
+    Extraction method count:1
+    Metadata extraction method:Extract from file/folder names
+    Metadata source:File name
+    Regular expression to extract from file name:HMEC_CS_(?P<CondCode>4N|5N|2|3)_(?P<ImageNum>\d{3})_C(?P<ChannelCode>\d{4})\.tif
+    Regular expression to extract from folder name:Intermittent Hypoxia
+    Extract metadata from:All images
+    Select the filtering criteria:and (file does contain "")
+    Metadata file location:Elsewhere...|
+    Match file and image metadata:[]
+    Use case insensitive matching?:No
+    Metadata file name:None
+    Does cached metadata exist?:No
+
+NamesAndTypes:[module_num:3|svn_version:'Unknown'|variable_revision_number:8|show_window:False|notes:['Separate the images into 2 groups.', 'DAPI for nuclei segmentation', 'ET1 for ET-1 localization.', 'We can see the type of hypoxia/normoxia later.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Assign a name to:Images matching rules
+    Select the image type:Grayscale image
+    Name to assign these images:DNA
+    Match metadata:[]
+    Image set matching method:Order
+    Set intensity range from:Image metadata
+    Assignments count:3
+    Single images count:0
+    Maximum intensity:255.0
+    Process as 3D?:No
+    Relative pixel spacing in X:1.0
+    Relative pixel spacing in Y:1.0
+    Relative pixel spacing in Z:1.0
+    Select the rule criteria:and (metadata does ChannelCode "0001")
+    Name to assign these images:DAPI
+    Name to assign these objects:Cell
+    Select the image type:Grayscale image
+    Set intensity range from:Image metadata
+    Maximum intensity:255.0
+    Select the rule criteria:and (metadata does ChannelCode "0003")
+    Name to assign these images:ET1
+    Name to assign these objects:Nucleus
+    Select the image type:Grayscale image
+    Set intensity range from:Image metadata
+    Maximum intensity:255.0
+    Select the rule criteria:and (metadata does ChannelCode "0002")
+    Name to assign these images:Phalloidin
+    Name to assign these objects:Nucleus
+    Select the image type:Grayscale image
+    Set intensity range from:Image metadata
+    Maximum intensity:255.0
+
+Groups:[module_num:4|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['The Groups module optionally allows you to split your list of images into image subsets (groups) which will be processed independently of each other. Examples of groupings include screening batches, microtiter plates, time-lapse movies, etc.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Do you want to group your images?:No
+    grouping metadata count:1
+    Metadata category:None
+
+CorrectIlluminationCalculate:[module_num:5|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Correct Illumination fix the uneven background and shading.', 'The "calculate" is for estimating the smooth background image.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:DAPI
+    Name the output image:IllumCorr_DAPI
+    Select how the illumination function is calculated:Background
+    Dilate objects in the final averaged image?:No
+    Dilation radius:1
+    Block size:60
+    Rescale the illumination function?:Yes
+    Calculate function for each image individually, or based on all images?:All: Across cycles
+    Smoothing method:Gaussian Filter
+    Method to calculate smoothing filter size:Automatic
+    Approximate object diameter:10
+    Smoothing filter size:10
+    Retain the averaged image?:No
+    Name the averaged image:IllumBlueAvg
+    Retain the dilated image?:No
+    Name the dilated image:IllumBlueDilated
+    Automatically calculate spline parameters?:Yes
+    Background mode:auto
+    Number of spline points:5
+    Background threshold:2.0
+    Image resampling factor:2.0
+    Maximum number of iterations:40
+    Residual value for convergence:0.001
+
+CorrectIlluminationApply:[module_num:6|svn_version:'Unknown'|variable_revision_number:5|show_window:True|notes:['Divide the original image with the estimate to get DAPI_corr. ', 'Correct image to make thresholding easier and reduce intensity bias.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:DAPI
+    Name the output image:DAPI_corr
+    Select the illumination function:IllumCorr_DAPI
+    Select how the illumination function is applied:Divide
+    Set output image values less than 0 equal to 0?:Yes
+    Set output image values greater than 1 equal to 1?:Yes
+
+CorrectIlluminationCalculate:[module_num:7|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Do the same for ET1']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ET1
+    Name the output image:IllumCorr_ET1
+    Select how the illumination function is calculated:Background
+    Dilate objects in the final averaged image?:No
+    Dilation radius:1
+    Block size:60
+    Rescale the illumination function?:Yes
+    Calculate function for each image individually, or based on all images?:All: Across cycles
+    Smoothing method:Gaussian Filter
+    Method to calculate smoothing filter size:Automatic
+    Approximate object diameter:10
+    Smoothing filter size:10
+    Retain the averaged image?:No
+    Name the averaged image:IllumBlueAvg
+    Retain the dilated image?:No
+    Name the dilated image:IllumBlueDilated
+    Automatically calculate spline parameters?:Yes
+    Background mode:auto
+    Number of spline points:5
+    Background threshold:2.0
+    Image resampling factor:2.0
+    Maximum number of iterations:40
+    Residual value for convergence:0.001
+
+CorrectIlluminationApply:[module_num:8|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ET1
+    Name the output image:ET1_corr
+    Select the illumination function:IllumCorr_ET1
+    Select how the illumination function is applied:Divide
+    Set output image values less than 0 equal to 0?:Yes
+    Set output image values greater than 1 equal to 1?:Yes
+
+CorrectIlluminationCalculate:[module_num:9|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Do the same for Phalloidin. Note that this is for the structure of the cell.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:Phalloidin
+    Name the output image:IllumCorr_Phalloidin
+    Select how the illumination function is calculated:Background
+    Dilate objects in the final averaged image?:No
+    Dilation radius:1
+    Block size:60
+    Rescale the illumination function?:Yes
+    Calculate function for each image individually, or based on all images?:All: Across cycles
+    Smoothing method:Gaussian Filter
+    Method to calculate smoothing filter size:Automatic
+    Approximate object diameter:10
+    Smoothing filter size:10
+    Retain the averaged image?:No
+    Name the averaged image:IllumBlueAvg
+    Retain the dilated image?:No
+    Name the dilated image:IllumBlueDilated
+    Automatically calculate spline parameters?:Yes
+    Background mode:auto
+    Number of spline points:5
+    Background threshold:2.0
+    Image resampling factor:2.0
+    Maximum number of iterations:40
+    Residual value for convergence:0.001
+
+CorrectIlluminationApply:[module_num:10|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:Phalloidin
+    Name the output image:Phalloidin_corr
+    Select the illumination function:IllumCorr_Phalloidin
+    Select how the illumination function is applied:Divide
+    Set output image values less than 0 equal to 0?:Yes
+    Set output image values greater than 1 equal to 1?:Yes
+
+IdentifyPrimaryObjects:[module_num:11|svn_version:'Unknown'|variable_revision_number:15|show_window:True|notes:['TASK 1: Nuclei Segmentation.', 'Use the illumination-corrected DAPI image: DAPI_corr to detect nuclei.', 'Overlapping nuclei will disguish with shapes.', 'Tune the pixels and the threshold for the best value.', 'Count is automatic in the CSV File.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:DAPI_corr
+    Name the primary objects to be identified:Nuclei
+    Typical diameter of objects, in pixel units (Min,Max):45,250
+    Discard objects outside the diameter range?:Yes
+    Discard objects touching the border of the image?:Yes
+    Method to distinguish clumped objects:Shape
+    Method to draw dividing lines between clumped objects:Shape
+    Size of smoothing filter:10
+    Suppress local maxima that are closer than this minimum allowed distance:7.0
+    Speed up by using lower-resolution image to find local maxima?:Yes
+    Fill holes in identified objects?:After both thresholding and declumping
+    Automatically calculate size of smoothing filter for declumping?:Yes
+    Automatically calculate minimum allowed distance between local maxima?:Yes
+    Handling of objects if excessive number of objects identified:Continue
+    Maximum number of objects:500
+    Use advanced settings?:Yes
+    Threshold setting version:12
+    Threshold strategy:Global
+    Thresholding method:Otsu
+    Threshold smoothing scale:1.3488
+    Threshold correction factor:1.0
+    Lower and upper bounds on threshold:0.0,1.0
+    Manual threshold:0.0
+    Select the measurement to threshold with:None
+    Two-class or three-class thresholding?:Two classes
+    Log transform before thresholding?:No
+    Assign pixels in the middle intensity class to the foreground or the background?:Foreground
+    Size of adaptive window:50
+    Lower outlier fraction:0.05
+    Upper outlier fraction:0.05
+    Averaging method:Mean
+    Variance method:Standard deviation
+    # of deviations:2.0
+    Thresholding method:Minimum Cross-Entropy
+
+IdentifySecondaryObjects:[module_num:12|svn_version:'Unknown'|variable_revision_number:10|show_window:False|notes:['TASK 2: ET-1 Localization', 'Use Phalloidin as a structure marker. Nuclei from DAPI, then we expand from the nuclei to get secondary images using propagatoin method. One cell per nucleus.', 'We will quantify ET-1 from this cell boundary.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:Nuclei
+    Name the objects to be identified:Cells
+    Select the method to identify the secondary objects:Propagation
+    Select the input image:Phalloidin
+    Number of pixels by which to expand the primary objects:10
+    Regularization factor:0.2
+    Discard secondary objects touching the border of the image?:No
+    Discard the associated primary objects?:No
+    Name the new primary objects:FilteredNuclei
+    Fill holes in identified objects?:Yes
+    Threshold setting version:12
+    Threshold strategy:Global
+    Thresholding method:Otsu
+    Threshold smoothing scale:0.0
+    Threshold correction factor:1.0
+    Lower and upper bounds on threshold:0.0,1.0
+    Manual threshold:0.0
+    Select the measurement to threshold with:None
+    Two-class or three-class thresholding?:Two classes
+    Log transform before thresholding?:Yes
+    Assign pixels in the middle intensity class to the foreground or the background?:Foreground
+    Size of adaptive window:50
+    Lower outlier fraction:0.05
+    Upper outlier fraction:0.05
+    Averaging method:Mean
+    Variance method:Standard deviation
+    # of deviations:2.0
+    Thresholding method:Minimum Cross-Entropy
+
+ConvertObjectsToImage:[module_num:13|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:['Convert objects to binary images which will be used to mask and restrict ET-1 intensity to nuclear regions vs. whole cell.', '', 'Only the nucleus']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:Nuclei
+    Name the output image:NucleiMask
+    Select the color format:Grayscale
+    Select the colormap:Default
+
+ConvertObjectsToImage:[module_num:14|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:['Only the cell structure.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:Cells
+    Name the output image:CellMask
+    Select the color format:Grayscale
+    Select the colormap:Default
+
+MaskImage:[module_num:15|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:['Apply Nuclei mask on ET1 Corrected.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ET1_corr
+    Name the output image:ET1_nuclear
+    Use objects or an image as a mask?:Image
+    Select object for mask:Nuclei
+    Select image for mask:NucleiMask
+    Invert the mask?:No
+
+MaskImage:[module_num:16|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:['Apply cell mask to ET-1', 'ET1 intensity in nuclei vs. in cell area.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ET1_corr
+    Name the output image:ET1_cell
+    Use objects or an image as a mask?:Image
+    Select object for mask:Nuclei
+    Select image for mask:CellMask
+    Invert the mask?:No
+
+MeasureImageIntensity:[module_num:17|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:['Measure the ET1 intensity in nuclei and in full cell area for each image.', 'Use for the ET-1 nuclear fraction later.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:ET1_cell, ET1_nuclear
+    Measure the intensity only from areas enclosed by objects?:No
+    Select input object sets:
+    Calculate custom percentiles:No
+    Specify percentiles to measure:10,90
+
+CalculateMath:[module_num:18|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:['Calculate ET1_fraction = ET1 total intensity in nuclear / in cell', '0 implies mostly in cytoplasmic', '1 implies mostly in nuclear', 'Use this metric for Normoxia and Intermittent Hypoxia images since it reflects ET-1 Nuclear translocation.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Name the output measurement:ET1_NuclearFraction
+    Operation:Divide
+    Select the numerator measurement type:Image
+    Select the numerator objects:None
+    Select the numerator measurement:Intensity_TotalIntensity_ET1_nuclear
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Select the denominator measurement type:Image
+    Select the denominator objects:None
+    Select the denominator measurement:Intensity_TotalIntensity_ET1_cell
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Take log10 of result?:No
+    Multiply the result by:1.0
+    Raise the power of result by:1.0
+    Add to the result:0.0
+    How should the output value be rounded?:Not rounded
+    Enter how many decimal places the value should be rounded to:5
+    Constrain the result to a lower bound?:No
+    Enter the lower bound:0.0
+    Constrain the result to an upper bound?:No
+    Enter the upper bound:1.0
+
+OverlayOutlines:[module_num:19|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:['This module provides the visual QA to check.', 'Shows outline of nucleis.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:Phalloidin
+    Name the output image:Outlines
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Inner
+    Select outline color:Red
+    Select objects to display:Nuclei
+    Select outline color:#80FF80
+    Select objects to display:Cells
+
+ExportToSpreadsheet:[module_num:20|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:['Everything CSV']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Add image metadata columns to your object data file?:Yes
+    Add image file and folder names to your object data file?:Yes
+    Select the measurements to export:Yes
+    Calculate the per-image mean values for object measurements?:No
+    Calculate the per-image median values for object measurements?:No
+    Calculate the per-image standard deviation values for object measurements?:No
+    Output file location:Default Input Folder sub-folder|Documents\\UCI\\Year 2\\Lab_Applications\\GrosbergData\\Results
+    Create a GenePattern GCT file?:No
+    Select source of sample row name:Metadata
+    Select the image to use as the identifier:None
+    Select the metadata to use as the identifier:None
+    Export all measurement types?:Yes
+    Press button to select measurements:Image|Group_Length,Image|Group_Index,Image|Group_Number,Image|Threshold_SumOfEntropies_Cells,Image|Threshold_SumOfEntropies_Nuclei,Image|Threshold_OrigThreshold_Nuclei,Image|Threshold_OrigThreshold_Cells,Image|Threshold_WeightedVariance_Cells,Image|Threshold_WeightedVariance_Nuclei,Image|Threshold_FinalThreshold_Nuclei,Image|Threshold_FinalThreshold_Cells,Image|Height_Phalloidin,Image|Height_DAPI,Image|Height_ET1,Image|ExecutionTime_06CorrectIlluminationApply,Image|ExecutionTime_15MaskImage,Image|ExecutionTime_01Images,Image|ExecutionTime_18CalculateMath,Image|ExecutionTime_08CorrectIlluminationApply,Image|ExecutionTime_03NamesAndTypes,Image|ExecutionTime_11IdentifyPrimaryObjects,Image|ExecutionTime_12IdentifySecondaryObjects,Image|ExecutionTime_17MeasureImageIntensity,Image|ExecutionTime_05CorrectIlluminationCalculate,Image|ExecutionTime_14ConvertObjectsToImage,Image|ExecutionTime_04Groups,Image|ExecutionTime_16MaskImage,Image|ExecutionTime_07CorrectIlluminationCalculate,Image|ExecutionTime_02Metadata,Image|ExecutionTime_13ConvertObjectsToImage,Image|Metadata_Frame,Image|Metadata_CondCode,Image|Metadata_Series,Image|Metadata_FileLocation,Image|Metadata_ChannelCode,Image|Metadata_ImageNum,Image|Math_ET1_NuclearFraction,Image|Frame_DAPI,Image|Frame_ET1,Image|Frame_Phalloidin,Image|Intensity_MedianIntensity_ET1_cell,Image|Intensity_MedianIntensity_ET1_nuclear,Image|Intensity_LowerQuartileIntensity_ET1_nuclear,Image|Intensity_LowerQuartileIntensity_ET1_cell,Image|Intensity_MinIntensity_ET1_nuclear,Image|Intensity_MinIntensity_ET1_cell,Image|Intensity_UpperQuartileIntensity_ET1_cell,Image|Intensity_UpperQuartileIntensity_ET1_nuclear,Image|Intensity_MADIntensity_ET1_nuclear,Image|Intensity_MADIntensity_ET1_cell,Image|Intensity_PercentMaximal_ET1_nuclear,Image|Intensity_PercentMaximal_ET1_cell,Image|Intensity_MaxIntensity_ET1_cell,Image|Intensity_MaxIntensity_ET1_nuclear,Image|Intensity_TotalArea_ET1_nuclear,Image|Intensity_TotalArea_ET1_cell,Image|Intensity_MeanIntensity_ET1_nuclear,Image|Intensity_MeanIntensity_ET1_cell,Image|Intensity_StdIntensity_ET1_cell,Image|Intensity_StdIntensity_ET1_nuclear,Image|Intensity_TotalIntensity_ET1_cell,Image|Intensity_TotalIntensity_ET1_nuclear,Image|Width_Phalloidin,Image|Width_DAPI,Image|Width_ET1,Image|ModuleError_06CorrectIlluminationApply,Image|ModuleError_15MaskImage,Image|ModuleError_18CalculateMath,Image|ModuleError_01Images,Image|ModuleError_16MaskImage,Image|ModuleError_17MeasureImageIntensity,Image|ModuleError_07CorrectIlluminationCalculate,Image|ModuleError_03NamesAndTypes,Image|ModuleError_11IdentifyPrimaryObjects,Image|ModuleError_08CorrectIlluminationApply,Image|ModuleError_02Metadata,Image|ModuleError_19OverlayOutlines,Image|ModuleError_12IdentifySecondaryObjects,Image|ModuleError_05CorrectIlluminationCalculate,Image|ModuleError_14ConvertObjectsToImage,Image|ModuleError_13ConvertObjectsToImage,Image|ModuleError_04Groups,Image|PathName_DAPI,Image|PathName_ET1,Image|PathName_Phalloidin,Image|MD5Digest_Phalloidin,Image|MD5Digest_DAPI,Image|MD5Digest_ET1,Image|Series_Phalloidin,Image|Series_ET1,Image|Series_DAPI,Image|URL_DAPI,Image|URL_Phalloidin,Image|URL_ET1,Image|Count_Nuclei,Image|Count_Cells,Image|FileName_Phalloidin,Image|FileName_DAPI,Image|FileName_ET1,Image|Scaling_DAPI,Image|Scaling_ET1,Image|Scaling_Phalloidin,Experiment|Pipeline_Pipeline,Experiment|CellProfiler_Version,Experiment|Modification_Timestamp,Experiment|Run_Timestamp,Cells|Location_Center_X,Cells|Location_Center_Z,Cells|Location_Center_Y,Cells|Parent_Nuclei,Cells|Number_Object_Number,Nuclei|Number_Object_Number,Nuclei|Children_Cells_Count,Nuclei|Location_Center_X,Nuclei|Location_Center_Z,Nuclei|Location_Center_Y
+    Representation of Nan/Inf:NaN
+    Add a prefix to file names?:Yes
+    Filename prefix:FullMeasurements
+    Overwrite existing files without warning?:Yes
+    Data to export:Do not use
+    Combine these object measurements with those of the previous object?:No
+    File name:DATA.csv
+    Use the object name for the file name?:Yes
+
+ExportToSpreadsheet:[module_num:21|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:['Something CSV', 'Condition', 'Field ID', 'Nuclei Count', 'ET-1 nuclear fraction']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Add image metadata columns to your object data file?:Yes
+    Add image file and folder names to your object data file?:Yes
+    Select the measurements to export:Yes
+    Calculate the per-image mean values for object measurements?:No
+    Calculate the per-image median values for object measurements?:No
+    Calculate the per-image standard deviation values for object measurements?:No
+    Output file location:Default Input Folder sub-folder|Documents\\UCI\\Year 2\\Lab_Applications\\GrosbergData\\Results
+    Create a GenePattern GCT file?:No
+    Select source of sample row name:Metadata
+    Select the image to use as the identifier:None
+    Select the metadata to use as the identifier:None
+    Export all measurement types?:Yes
+    Press button to select measurements:Image|Metadata_Frame,Image|Metadata_CondCode,Image|Metadata_Series,Image|Metadata_FileLocation,Image|Metadata_ChannelCode,Image|Metadata_ImageNum,Image|Math_ET1_NuclearFraction,Image|Intensity_TotalIntensity_ET1_cell,Image|Intensity_TotalIntensity_ET1_nuclear,Image|Count_Nuclei,Image|Count_Cells,Image|FileName_Phalloidin,Image|FileName_DAPI,Image|FileName_ET1,Cells|Number_Object_Number,Nuclei|Number_Object_Number
+    Representation of Nan/Inf:NaN
+    Add a prefix to file names?:Yes
+    Filename prefix:Summary
+    Overwrite existing files without warning?:Yes
+    Data to export:Do not use
+    Combine these object measurements with those of the previous object?:No
+    File name:DATA.csv
+    Use the object name for the file name?:Yes
