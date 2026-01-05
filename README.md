@@ -3,7 +3,7 @@
 
 ## Overview
 
-This repository contains an image-analysis pipeline for processing fluorescence microscopy images of human mammary epithelial cells (HMECs). The main goals of the project are:
+This repository contains an image-analysis pipeline for processing fluorescence microscopy images of human microvascular epithelial cells (HMECs). The main goals of the project are:
 
 - Automated **nuclei segmentation and counting** from DAPI images  
 - **Quantification of nuclear ET-1 signal** under different experimental conditions  
