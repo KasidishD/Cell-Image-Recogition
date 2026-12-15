@@ -93,9 +93,4 @@ This pipeline was adapted from and informed by the following resources:
 - Yamashita, K., Discher, D. J., Hu, J., Bishopric, N. H., & Webster, K. A. (2001). Molecular regulation of the endothelin-1 gene by hypoxia. *The Journal of Biological Chemistry*, 276(16), 12645–12653.  
   https://doi.org/10.1074/jbc.M011344200
 
----
-
-## Note:
-This project was developed by a student and includes AI-assisted components. It is intended for educational and demonstrative purposes only and should not be cited as a primary research method.
-
 
